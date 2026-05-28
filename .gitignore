@@ -1,0 +1,14 @@
+.dotnet-cli/
+.home/
+.nuget/
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.db
+*.db-shm
+*.db-wal
+appsettings.Local.json
+secrets/
