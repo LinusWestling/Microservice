@@ -22,7 +22,7 @@ spec:
       containers:
         - name: user-service
           image: chat/user-service:dev
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Never
           envFrom:
             - configMapRef:
                 name: chat-config
@@ -94,7 +94,7 @@ spec:
       containers:
         - name: auth-service
           image: chat/auth-service:dev
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Never
           envFrom:
             - configMapRef:
                 name: chat-config
@@ -173,7 +173,7 @@ spec:
       containers:
         - name: message-service
           image: chat/message-service:dev
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Never
           envFrom:
             - configMapRef:
                 name: chat-config
@@ -252,7 +252,7 @@ spec:
       containers:
         - name: bff
           image: chat/bff:dev
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Never
           envFrom:
             - configMapRef:
                 name: chat-config
@@ -333,7 +333,7 @@ spec:
       containers:
         - name: bot-service
           image: chat/bot-service:dev
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Never
           envFrom:
             - configMapRef:
                 name: chat-config

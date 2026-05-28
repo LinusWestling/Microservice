@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text.Json;
 using Chat.Contracts;
 
@@ -13,6 +14,26 @@ public sealed class ContractsTests
         Assert.NotEqual("secret123", hash);
         Assert.True(PasswordHashing.Verify(hash, "secret123"));
         Assert.False(PasswordHashing.Verify(hash, "wrong-password"));
+    }
+
+    [Fact]
+    public void TryGetUserId_ResolvesSubOrNameIdentifierClaim()
+    {
+        var userId = Guid.NewGuid();
+
+        var fromSub = new ClaimsPrincipal(new ClaimsIdentity(
+        [
+            new Claim(JwtClaimNames.UserId, userId.ToString())
+        ]));
+        Assert.True(fromSub.TryGetUserId(out var parsedFromSub));
+        Assert.Equal(userId, parsedFromSub);
+
+        var fromNameIdentifier = new ClaimsPrincipal(new ClaimsIdentity(
+        [
+            new Claim(ClaimTypes.NameIdentifier, userId.ToString())
+        ]));
+        Assert.True(fromNameIdentifier.TryGetUserId(out var parsedFromNameIdentifier));
+        Assert.Equal(userId, parsedFromNameIdentifier);
     }
 
     [Fact]

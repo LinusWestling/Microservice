@@ -89,6 +89,15 @@ docker build -f deploy/docker/Dockerfile.bff -t chat/bff:dev .
 docker build -f deploy/docker/Dockerfile.bot -t chat/bot-service:dev .
 ```
 
+After changing code, rebuild **and** reload into the cluster (see notes below). Shortcut for one service:
+
+```bash
+chmod +x deploy/scripts/*.sh
+./deploy/scripts/k8s-reload.sh bff
+```
+
+Run `kubectl apply -f deploy/k8s/services.yaml` **once** after pulling manifest changes (for example `imagePullPolicy: Never`). Do not paste shell comments on the same line as `kubectl` — `# ...` will be passed as arguments.
+
 Deploy to Kubernetes on Docker Desktop:
 
 1. Enable `Kubernetes` in Docker Desktop settings.
@@ -125,13 +134,27 @@ Then open `http://localhost:8000`.
 
 Notes:
 
-- The Kubernetes manifests use local Docker images tagged as `chat/*:dev`.
-- When using Docker Desktop Kubernetes, no separate image load step is needed after `docker build`.
+- The Kubernetes manifests use local Docker images tagged as `chat/*:dev` with `imagePullPolicy: Never` (cluster-local only).
+- **Docker Desktop + Kubernetes:** the kubelet uses **containerd**, which is separate from the Docker daemon (`dockerd`) unless you enable **Settings → General → “Use containerd for pulling and storing images”**. If that setting is off, `docker build` updates dockerd but pods may keep an older `chat/*:dev` image in containerd. `kubectl rollout restart` alone does not pick up new code.
 
-## Documentation roadmap
+  **Option A — import after each build (default workflow):**
 
-- [docs/system-guide.md](docs/system-guide.md) — start here to understand the whole system
-- [docs/lab2-requirements.md](docs/lab2-requirements.md)
-- [docs/architecture.md](docs/architecture.md)
-- `deploy/docker/compose.yaml`
-- `deploy/k8s/`
+  ```bash
+  docker build -f deploy/docker/Dockerfile.bff -t chat/bff:dev .
+  ./deploy/scripts/k8s-load-image.sh chat/bff:dev
+  kubectl rollout restart deployment/bff
+  ```
+
+  Or use `./deploy/scripts/k8s-reload.sh bff` to build, import, and restart in one step.
+
+  **Option B — enable containerd image store in Docker Desktop** so `docker build` is visible to Kubernetes without `k8s-load-image.sh`.
+
+  **Verify** the running pod uses the image you just built:
+
+  ```bash
+  kubectl get pod -l app=bff -o jsonpath='{.items[0].status.containerStatuses[0].imageID}{"\n"}'
+  docker inspect chat/bff:dev --format '{{.Id}}{{"\n"}}'
+  ```
+
+  The digests should match after a successful import.
+

@@ -21,6 +21,7 @@ builder.Services.AddSingleton(jwtOptions);
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -108,8 +109,12 @@ app.MapPost("/api/messages", async (
     IHttpClientFactory httpClientFactory,
     CancellationToken cancellationToken) =>
 {
+    if (!user.TryGetUserId(out var senderId))
+    {
+        return Results.Json(new { detail = "Authenticated user id not found in token." }, statusCode: StatusCodes.Status401Unauthorized);
+    }
+
     var client = httpClientFactory.CreateClient("message-service");
-    var senderId = user.FindFirstValue(JwtClaimNames.UserId) ?? string.Empty;
     var username = user.FindFirstValue(JwtClaimNames.Username) ?? string.Empty;
     var displayName = user.FindFirstValue(JwtClaimNames.DisplayName) ?? username;
 
@@ -117,7 +122,7 @@ app.MapPost("/api/messages", async (
     {
         Content = JsonContent.Create(request)
     };
-    messageRequest.Headers.Add("X-User-Id", senderId);
+    messageRequest.Headers.Add("X-User-Id", senderId.ToString());
     messageRequest.Headers.Add("X-Username", username);
     messageRequest.Headers.Add("X-Display-Name", displayName);
 

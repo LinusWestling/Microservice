@@ -150,10 +150,12 @@ public sealed class BotWorker(
             messagePublished.SenderName);
     }
 
+    private static readonly char[] TokenSeparators = { ' ', '\t', '\n', '\r', '.', ',', '!', '?' };
+
     private static bool ShouldReply(string content)
     {
-        var normalized = content.Trim().ToLowerInvariant();
-        return normalized.Contains("hello") || normalized.Contains("hej") || normalized.Contains("hi ");
+        var tokens = content.ToLowerInvariant().Split(TokenSeparators, StringSplitOptions.RemoveEmptyEntries);
+        return tokens.Any(t => t is "hello" or "hej" or "hi");
     }
 
     private static string BuildReply(string senderName, string originalContent)

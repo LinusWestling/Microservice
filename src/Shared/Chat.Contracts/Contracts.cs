@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 
 namespace Chat.Contracts;
@@ -8,6 +9,16 @@ public static class JwtClaimNames
     public const string Username = "username";
     public const string DisplayName = "displayName";
     public const string Role = "role";
+}
+
+public static class JwtClaimsPrincipalExtensions
+{
+    public static bool TryGetUserId(this ClaimsPrincipal principal, out Guid userId)
+    {
+        var value = principal.FindFirstValue(JwtClaimNames.UserId)
+                    ?? principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        return Guid.TryParse(value, out userId);
+    }
 }
 
 public static class MessagingContracts
